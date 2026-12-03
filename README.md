@@ -40,7 +40,7 @@ Start at any $x_0$ and set $x_{n+1}=f(x_n)$. For a fixed $d$, the successive dis
 
 > Since $d$ was arbitrary and $U$ is Hausdorff, it follows that $y=x^*$.
 
-If $y$ and $x^*$ are both fixed, then $d(y,x^*)\leq L_d d(y,x^*)$ for every generating pseudometric. All these distances are therefore zero. Hausdorffness is what lets us conclude that the two points coincide.
+If $y$ and $x^{\ast}$ are both fixed, then $d(y,x^{\ast})\leq L_d d(y,x^{\ast})$ for every generating pseudometric. All these distances are therefore zero. Hausdorffness is what lets us conclude that the two points coincide.
 
 ## The Lean proof
 
