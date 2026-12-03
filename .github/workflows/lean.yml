@@ -1,0 +1,49 @@
+name: Lean CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  paranoid:
+    name: Paranoid kernel check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          if ! bwrap --unshare-all --ro-bind / / /bin/true; then
+            # Ubuntu restricts user namespaces through AppArmor.
+            sudo apparmor_parser -r <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+
+          profile lake-bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          fi
+          bwrap --unshare-all --ro-bind / / /bin/true
+
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+          use-mathlib-cache: true
+
+      - name: Run Lake's paranoid check
+        run: |
+          export_path=$(mktemp)
+          trap 'rm -f "$export_path"' EXIT
+          # Check the theorem and its dependencies instead of the entire imported environment.
+          lake env leanexport Fixpoint -- Fixpoint.existsUnique_isFixedPt > "$export_path"
+          lake check --paranoid --from-export "$export_path"
